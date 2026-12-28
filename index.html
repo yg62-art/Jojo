@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1a1025 0%, #2d1b3d 50%, #16101f 100%);
+      color: #f8f0fc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .page-section {
+      display: none;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    .page-section.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 1.5rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-next {
+      background: linear-gradient(90deg, #ff758c, #ff7eb3);
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      border-radius: 50px;
+      padding: 0.75rem 2rem;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-next:hover {
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(255, 117, 140, 0.45);
+    }
+
+    .gift-wrapper {
+      cursor: pointer;
+      width: 150px;
+      height: 150px;
+      position: relative;
+      margin: 1rem auto;
+      transition: transform 0.3s ease;
+    }
+
+    .gift-wrapper:hover {
+      transform: scale(1.06);
+    }
+
+    .gift-box {
+      width: 130px;
+      height: 100px;
+      background: #ff5c8a;
+      border-radius: 0 0 12px 12px;
+      position: absolute;
+      bottom: 0;
+      left: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .gift-box::before {
+      content: '';
+      position: absolute;
+      width: 24px;
+      height: 100%;
+      background: #ffd166;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .gift-lid {
+      width: 146px;
+      height: 36px;
+      background: #ff477e;
+      border-radius: 8px;
+      position: absolute;
+      top: 16px;
+      left: 2px;
+      z-index: 2;
+      transition: transform 0.6s ease, opacity 0.5s ease;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+    }
+
+    .gift-lid::before {
+      content: '';
+      position: absolute;
+      width: 24px;
+      height: 100%;
+      background: #ffd166;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .gift-wrapper.open .gift-lid {
+      transform: translateY(-60px) rotate(-18deg);
+      opacity: 0;
+    }
+
+    .gift-wrapper.open {
+      display: none;
+    }
+
+    .video-container {
+      display: none;
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    .video-container.show {
+      display: block;
+    }
+
+    .counter-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 209, 102, 0.25);
+      border-radius: 1rem;
+      padding: 0.9rem 0.5rem;
+    }
+
+    .counter-num {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #ffd166;
+      line-height: 1.2;
+    }
+
+    .candle-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 1.5rem;
+    }
+
+    .flame {
+      width: 22px;
+      height: 34px;
+      background: radial-gradient(ellipse at bottom, #fff7ad 0%, #ffb703 45%, #fb5607 100%);
+      border-radius: 50% 50% 35% 35%;
+      box-shadow: 0 0 22px #ffb703, 0 0 40px #fb8500;
+      animation: flicker 0.18s infinite alternate;
+      margin-bottom: 2px;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .flame.out {
+      opacity: 0;
+      transform: scale(0.2);
+      animation: none;
+    }
+
+    @keyframes flicker {
+      from { transform: scale(1) rotate(-2deg); }
+      to { transform: scale(1.06, 0.94) rotate(2deg); }
+    }
+
+    .candle-body {
+      width: 26px;
+      height: 85px;
+      background: linear-gradient(90deg, #ff99c8, #fcf6bd, #ff99c8);
+      border-radius: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .cake-plate {
+      width: 120px;
+      height: 16px;
+      background: #e0aaff;
+      border-radius: 10px;
+      margin-top: -2px;
+    }
+
+    .wish-msg {
+      display: none;
+      color: #ffd166;
+      font-weight: 700;
+      font-size: 1.15rem;
+      animation: fadeIn 0.8s ease forwards;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <section id="page1" class="page-section active align-items-center justify-content-center">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+          <div class="glass-card p-4 p-md-5 text-center">
+            <h1 class="fw-bold mb-4" style="color: #ffd166;">Happy Birthday, Jojo</h1>
+            <p class="fs-5 lh-lg mb-4">
+              Starting the new year with your birthday makes January 1st feel even more special. Wishing you a year full of genuine laughs, peace of mind, and good days you did not even see coming.
+            </p>
+            <button class="btn btn-next mt-2" onclick="goToPage('page2')">
+              Go To Next Page &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="page2" class="page-section align-items-center justify-content-center">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+          <div class="glass-card p-4 p-md-5 text-center">
+            <h2 class="fw-bold mb-3" style="color: #ff8fab;">Grateful You Are Here</h2>
+            <p class="fs-6 lh-lg mb-4">
+              Honestly, thank you for being in my life. Some people just pass through, and others make every day lighter and easier to handle. Tap the gift box below to open your video.
+            </p>
+
+            <div class="gift-wrapper" id="giftBox" onclick="openGift()">
+              <div class="gift-lid"></div>
+              <div class="gift-box"></div>
+            </div>
+            <p id="giftHint" class="small text-white-50 mb-4">Tap the box to open your gift</p>
+
+            <div class="video-container mb-4" id="videoContainer">
+              <video id="giftVideo" class="w-100 rounded-4 shadow" controls playsinline>
+                <source src="video.mp4" type="video/mp4">
+              </video>
+            </div>
+
+            <button class="btn btn-next mt-2" onclick="goToPage('page3')">
+              Go To Next Page &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="page3" class="page-section align-items-center justify-content-center">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+          <div class="glass-card p-4 p-md-5 text-center">
+            <p class="small text-white-50 mb-2">Since we first talked (November 18, 2026)</p>
+            <div class="row g-2 mb-4">
+              <div class="col-3">
+                <div class="counter-box">
+                  <div class="counter-num" id="days">0</div>
+                  <div class="small">Days</div>
+                </div>
+              </div>
+              <div class="col-3">
+                <div class="counter-box">
+                  <div class="counter-num" id="hours">0</div>
+                  <div class="small">Hours</div>
+                </div>
+              </div>
+              <div class="col-3">
+                <div class="counter-box">
+                  <div class="counter-num" id="minutes">0</div>
+                  <div class="small">Minutes</div>
+                </div>
+              </div>
+              <div class="col-3">
+                <div class="counter-box">
+                  <div class="counter-num" id="seconds">0</div>
+                  <div class="small">Seconds</div>
+                </div>
+              </div>
+            </div>
+
+            <p class="fs-6 lh-lg mb-3">
+              Even though we have never met in person yet, every day since November 18 proved that distance does not decide who matters. Make a wish and blow out the candle.
+            </p>
+
+            <div class="candle-area">
+              <div class="flame" id="flame"></div>
+              <div class="candle-body"></div>
+              <div class="cake-plate"></div>
+            </div>
+
+            <button class="btn btn-next mt-4" id="blowBtn" onclick="blowCandle()">
+              Blow Out the Candle
+            </button>
+
+            <div class="wish-msg mt-4" id="wishMsg">
+              May every wish you made come true this year. Here is to many more birthdays with you in my corner.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function goToPage(pageId) {
+      document.querySelectorAll('.page-section').forEach(section => {
+        section.classList.remove('active');
+      });
+      document.getElementById(pageId).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openGift() {
+      const box = document.getElementById('giftBox');
+      const hint = document.getElementById('giftHint');
+      const videoWrap = document.getElementById('videoContainer');
+      const video = document.getElementById('giftVideo');
+
+      box.classList.add('open');
+      hint.style.display = 'none';
+      videoWrap.classList.add('show');
+      if (video.querySelector('source').getAttribute('src')) {
+        video.play().catch(() => {});
+      }
+    }
+
+    const startDate = new Date('2026-11-18T00:00:00');
+
+    function updateCounter() {
+      const now = new Date();
+      let diff = Math.max(0, now - startDate);
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      diff -= days * (1000 * 60 * 60 * 24);
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      diff -= hours * (1000 * 60 * 60);
+      const minutes = Math.floor(diff / (1000 * 60));
+      diff -= minutes * (1000 * 60);
+      const seconds = Math.floor(diff / 1000);
+
+      document.getElementById('days').textContent = days;
+      document.getElementById('hours').textContent = hours;
+      document.getElementById('minutes').textContent = minutes;
+      document.getElementById('seconds').textContent = seconds;
+    }
+
+    updateCounter();
+    setInterval(updateCounter, 1000);
+
+    function blowCandle() {
+      document.getElementById('flame').classList.add('out');
+      document.getElementById('blowBtn').style.display = 'none';
+      document.getElementById('wishMsg').style.display = 'block';
+      launchConfetti();
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#ff758c', '#ffd166', '#06d6a0', '#c77dff', '#ffffff'];
+      const particles = Array.from({ length: 140 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: Math.random() * 10 + 5,
+        h: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speed: Math.random() * 4 + 2,
+        angle: Math.random() * Math.PI * 2,
+        spin: Math.random() * 0.2 - 0.1
+      }));
+
+      let frames = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.y += p.speed;
+          p.angle += p.spin;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 220) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      animate();
+    }
+  </script>
+</body>
+</html>
